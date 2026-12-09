@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 # then paste the id it prints below.
 [[kv_namespaces]]
 binding = "VISITS"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+id = "21aa3ebdb8fe4521951005482fac88a5"
 
 # Daily Telegram digest at 03:30 UTC (09:00 IST).
 [triggers]
