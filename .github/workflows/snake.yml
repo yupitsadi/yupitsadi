@@ -45,6 +45,7 @@ jobs:
       contents: write   # commits profile-summary-card-output/ to main
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4 (the action commits into this checkout)
       - uses: vn7n24fzkq/github-profile-summary-cards@7022eb6bd48de38b092f54110a8ff8185f2ac4a1 # release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
