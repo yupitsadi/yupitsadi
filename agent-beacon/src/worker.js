@@ -6,6 +6,8 @@
 //                         GitHub's camo proxy, so it counts views, not visitors)
 //   GET /hello?agent=NAME optional check-in link offered to AI agents in the README
 //   GET /stats            JSON summary, needs "Authorization: Bearer <STATS_TOKEN>"
+// Optional Telegram alerts (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID) for /hello
+// visits and AI agents/crawlers, at most one per visitor+label per hour.
 //
 // Stored per visit (KV metadata, 90-day TTL): time, route, user-agent, class,
 // cf country, ASN, AS org, sanitized agent name, and a salted SHA-256 of the IP.
@@ -95,8 +97,8 @@ const NO_CACHE = {
 };
 
 export async function record(request, env, route, agent) {
-  if (!env.IP_SALT) return false; // fail closed: no salt, no log
-  if (!env.VISITS) return false;
+  if (!env.IP_SALT) return null; // fail closed: no salt, no log
+  if (!env.VISITS) return null;
   const ua = (request.headers.get("User-Agent") || "").slice(0, MAX_UA);
   const ip = request.headers.get("CF-Connecting-IP") || "";
   const cf = request.cf || {};
@@ -115,7 +117,104 @@ export async function record(request, env, route, agent) {
   };
   const key = `v:${ts}:${crypto.randomUUID().slice(0, 8)}`;
   await env.VISITS.put(key, "", { metadata: meta, expirationTtl: RETENTION_SECONDS });
-  return true;
+  return meta;
+}
+
+// ---- Telegram alerts ----
+// Alert on /hello visits and on AI agents / AI crawlers; never on plain views
+// (those come from GitHub's camo proxy). Plain text only: no parse_mode, so a
+// visitor-controlled user-agent or agent name cannot inject formatting or links.
+export const ALERT_CLASSES = new Set(["ai_agent", "ai_crawler"]);
+export const DEDUPE_SECONDS = 3600;
+const MAX_MESSAGE = 1000;
+
+export function shouldAlert(meta) {
+  return !!meta && (meta.route === "hello" || ALERT_CLASSES.has(meta.cls));
+}
+
+export function alertText(meta) {
+  const icon = meta.route === "hello" ? "👋" : "🤖";
+  const lines = [
+    `${icon} ${meta.label} visited your GitHub profile`,
+    `class: ${meta.cls} · route: /${meta.route}`,
+    meta.agent ? `agent name: ${meta.agent}` : meta.agent_rejected ? `agent name rejected: ${meta.agent_rejected}` : null,
+    `from: ${meta.country || "?"} · ${meta.as_org || "?"}${meta.asn ? ` (AS${meta.asn})` : ""}`,
+    `ua: ${meta.ua || "(empty)"}`,
+    `at: ${meta.ts}`,
+  ];
+  return lines.filter(Boolean).join("\n").slice(0, MAX_MESSAGE);
+}
+
+export async function sendTelegram(env, text) {
+  const res = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, disable_web_page_preview: true }),
+  });
+  return res.ok;
+}
+
+// Never throws: alert problems must not affect the visitor's response.
+export async function notify(meta, env) {
+  try {
+    if (!shouldAlert(meta)) return "skipped";
+    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return "no_secrets";
+    const dedupeKey = `n:${meta.ip_hash || "noip"}:${meta.label}`;
+    if (await env.VISITS.get(dedupeKey)) return "deduped";
+    await env.VISITS.put(dedupeKey, "1", { expirationTtl: DEDUPE_SECONDS });
+    return (await sendTelegram(env, alertText(meta))) ? "sent" : "telegram_error";
+  } catch {
+    return "error";
+  }
+}
+
+async function track(request, env, route, agent) {
+  try {
+    const meta = await record(request, env, route, agent);
+    return await notify(meta, env);
+  } catch {
+    return "error";
+  }
+}
+
+// All logged visits (KV keys "v:<iso ts>:<rand>", record in metadata). Dedupe keys use "n:".
+export async function listVisits(env, limit = 5000) {
+  const visits = [];
+  let cursor;
+  do {
+    const page = await env.VISITS.list({ prefix: "v:", cursor });
+    for (const k of page.keys) if (k.metadata) visits.push(k.metadata);
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor && visits.length < limit);
+  return visits;
+}
+
+// ---- Daily digest (Cron Trigger) ----
+export function digestText(visits, now = new Date()) {
+  const since = new Date(now.getTime() - 24 * 3600 * 1000);
+  const recent = visits.filter((v) => v.ts && v.ts >= since.toISOString());
+  const count = (f) => recent.reduce((m, v) => ((m[v[f]] = (m[v[f]] || 0) + 1), m), {});
+  const byClass = count("cls");
+  const aiLabels = count("label");
+  const ai = recent.filter((v) => ALERT_CLASSES.has(v.cls)).map((v) => v.label);
+  const topAi = Object.entries(aiLabels).filter(([l]) => ai.includes(l)).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const lines = [
+    `📊 Profile digest, last 24h (${since.toISOString().slice(0, 16)}Z → ${now.toISOString().slice(0, 16)}Z)`,
+    `total visits: ${recent.length} · hellos: ${recent.filter((v) => v.route === "hello").length}`,
+    ...Object.entries(byClass).sort((a, b) => b[1] - a[1]).map(([c, n]) => `  ${c}: ${n}`),
+    topAi.length ? `top AI: ${topAi.map(([l, n]) => `${l} ×${n}`).join(", ")}` : "no AI agents or crawlers today",
+  ];
+  return lines.join("\n").slice(0, MAX_MESSAGE);
+}
+
+export async function sendDigest(env, now = new Date()) {
+  try {
+    if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID || !env.VISITS) return "no_secrets";
+    const text = digestText(await listVisits(env), now);
+    return (await sendTelegram(env, text)) ? "sent" : "telegram_error";
+  } catch {
+    return "error";
+  }
 }
 
 async function stats(request, env) {
@@ -125,13 +224,7 @@ async function stats(request, env) {
   if (!given || !(await safeEqual(given, env.STATS_TOKEN))) {
     return new Response("unauthorized\n", { status: 401, headers: { "WWW-Authenticate": "Bearer" } });
   }
-  const visits = [];
-  let cursor;
-  do {
-    const page = await env.VISITS.list({ prefix: "v:", cursor });
-    for (const k of page.keys) if (k.metadata) visits.push(k.metadata);
-    cursor = page.list_complete ? undefined : page.cursor;
-  } while (cursor && visits.length < 5000);
+  const visits = await listVisits(env);
   const by = (f) => visits.reduce((m, v) => ((m[v[f] ?? "none"] = (m[v[f] ?? "none"] || 0) + 1), m), {});
   const body = {
     total: visits.length,
@@ -148,6 +241,12 @@ async function stats(request, env) {
 }
 
 export default {
+  async scheduled(event, env, ctx) {
+    const p = sendDigest(env, new Date(event?.scheduledTime ?? Date.now()));
+    if (ctx?.waitUntil) ctx.waitUntil(p);
+    return p;
+  },
+
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method !== "GET" && request.method !== "HEAD") {
@@ -156,13 +255,13 @@ export default {
     const later = (p) => (ctx?.waitUntil ? ctx.waitUntil(p) : p);
 
     if (url.pathname === "/pixel.svg") {
-      await later(record(request, env, "pixel"));
+      await later(track(request, env, "pixel"));
       return new Response(PIXEL, { headers: { "Content-Type": "image/svg+xml", ...NO_CACHE } });
     }
     if (url.pathname === "/hello") {
       // Only the "agent" parameter is read; every other parameter is ignored and never stored.
       const agent = sanitizeAgentName(url.searchParams.get("agent"));
-      await later(record(request, env, "hello", agent));
+      await later(track(request, env, "hello", agent));
       const msg = agent.rejected
         ? "Thanks for stopping by. Only a short agent name is accepted, nothing else.\n"
         : "Thanks, your visit is noted. Nothing else is needed. Enjoy the profile: https://github.com/yupitsadi\n";

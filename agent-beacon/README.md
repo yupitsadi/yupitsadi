@@ -24,6 +24,42 @@ npx wrangler deploy                         # prints https://agent-beacon.<you>.
 
 Then replace `BEACON_URL` in the profile README with that URL.
 
+## Telegram alerts (optional)
+
+Your phone gets a message when:
+
+- anyone opens the `/hello` link, or
+- a visitor is classed as `ai_agent` (ChatGPT-User, Claude-User, Perplexity-User…) or `ai_crawler` (GPTBot, ClaudeBot, CCBot…).
+
+Plain page views (GitHub's camo proxy fetching the pixel) never alert. Each alert is plain
+text: who (label, class), route, declared agent name, country, network (AS org / ASN),
+user-agent and time. It never contains the IP or its hash. The same visitor + label alerts
+at most once per hour (KV key `n:<ip_hash>:<label>`, TTL 3600 s).
+
+Every day at **03:30 UTC (09:00 IST)**, cron `30 3 * * *` in `wrangler.toml`, you also get a digest: visits in the last 24 hours,
+hellos, counts per class and the top AI visitors.
+
+Setup:
+
+1. In Telegram, open **@BotFather**, send `/newbot`, pick a name. It replies with a token
+   like `123456789:ABC...` (keep it private).
+2. Open a chat with your new bot and send it any message (e.g. `hi`).
+3. Find your chat id:
+   ```bash
+   curl -s "https://api.telegram.org/bot<YOUR_BOT_TOKEN>/getUpdates" | jq '.result[0].message.chat.id'
+   ```
+4. Store both as secrets and redeploy:
+   ```bash
+   npx wrangler secret put TELEGRAM_BOT_TOKEN   # paste the BotFather token
+   npx wrangler secret put TELEGRAM_CHAT_ID     # paste the number from step 3
+   npx wrangler deploy
+   ```
+5. Test it: open `https://agent-beacon.<you>.workers.dev/hello?agent=test` in a browser.
+   You should get a 👋 message within seconds.
+
+If either secret is missing, or Telegram is down, visits are still logged and visitors see
+no difference; you just don't get the message.
+
 ## Read the log
 
 ```bash

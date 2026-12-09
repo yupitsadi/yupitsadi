@@ -8,6 +8,12 @@ compatibility_date = "2026-12-01"
 binding = "VISITS"
 id = "REPLACE_WITH_KV_NAMESPACE_ID"
 
+# Daily Telegram digest at 03:30 UTC (09:00 IST).
+[triggers]
+crons = ["30 3 * * *"]
+
 # Secrets (never commit values):
 #   npx wrangler secret put IP_SALT      # any long random string
 #   npx wrangler secret put STATS_TOKEN  # bearer token for /stats
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN  # optional: alerts + digest
+#   npx wrangler secret put TELEGRAM_CHAT_ID    # optional: your chat id
