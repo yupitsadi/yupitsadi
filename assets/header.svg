@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Aditya Prasad, AI Full-Stack Engineer">
+  <title>Aditya Prasad, AI Full-Stack Engineer</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05070d"/>
+      <stop offset="1" stop-color="#0d1117"/>
+    </linearGradient>
+    <radialGradient id="g1"><stop offset="0" stop-color="#7c3aed" stop-opacity=".75"/><stop offset="1" stop-color="#7c3aed" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g2"><stop offset="0" stop-color="#06b6d4" stop-opacity=".6"/><stop offset="1" stop-color="#06b6d4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="g3"><stop offset="0" stop-color="#ec4899" stop-opacity=".45"/><stop offset="1" stop-color="#ec4899" stop-opacity="0"/></radialGradient>
+    <linearGradient id="name" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset=".35" stop-color="#22d3ee"/>
+      <stop offset=".7" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+      <animate attributeName="x1" values="-1;0;-1" dur="8s" repeatCount="indefinite"/>
+      <animate attributeName="x2" values="0;1;0" dur="8s" repeatCount="indefinite"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#30363d" stroke-width=".6"/>
+    </pattern>
+    <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="30"/></filter>
+    <filter id="glow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="typeclip"><rect x="96" y="236" width="0" height="30">
+      <animate attributeName="width" values="0;9;19;29;38;48;57;67;77;86;96;105;115;125;134;144;153;163;173;182;192;201;211;221;230;240;249;259;269;300" dur="2.6s" begin="1.6s" fill="freeze" calcMode="discrete"/>
+    </rect></clipPath>
+    <clipPath id="frame"><rect width="1200" height="320" rx="18"/></clipPath>
+  </defs>
+  <style>
+    .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+    .m { font-family: "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace; }
+    .b1 { animation: drift1 14s ease-in-out infinite; }
+    .b2 { animation: drift2 18s ease-in-out infinite; }
+    .b3 { animation: drift3 16s ease-in-out infinite; }
+    @keyframes drift1 { 0%,100% { transform: translate(0,0) } 50% { transform: translate(120px,40px) } }
+    @keyframes drift2 { 0%,100% { transform: translate(0,0) } 50% { transform: translate(-140px,-30px) } }
+    @keyframes drift3 { 0%,100% { transform: translate(0,0) } 50% { transform: translate(60px,-50px) } }
+    .grid { animation: pan 20s linear infinite; }
+    @keyframes pan { to { transform: translate(-40px,-40px) } }
+    .rise { opacity: 0; animation: rise 1s cubic-bezier(.2,.7,.2,1) forwards; }
+    .d1 { animation-delay: .15s } .d2 { animation-delay: .55s } .d3 { animation-delay: .95s } .d4 { animation-delay: 1.35s }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px) } to { opacity: 1; transform: translateY(0) } }
+    .cursor { animation: blink 1s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0 } }
+    .edge { stroke-dasharray: 6 8; animation: flow 1.6s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -28 } }
+    .node { animation: pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .n2 { animation-delay: .4s } .n3 { animation-delay: .8s } .n4 { animation-delay: 1.2s } .n5 { animation-delay: 1.6s } .n6 { animation-delay: 2s }
+    @keyframes pulse { 0%,100% { transform: scale(1); opacity: .85 } 50% { transform: scale(1.35); opacity: 1 } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } .rise { opacity: 1 } }
+  </style>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="320" fill="url(#bg)"/>
+    <g class="grid" opacity=".55"><rect x="0" y="0" width="1280" height="400" fill="url(#grid)"/></g>
+    <g filter="url(#blur)">
+      <circle class="b1" cx="220" cy="90" r="170" fill="url(#g1)"/>
+      <circle class="b2" cx="980" cy="230" r="190" fill="url(#g2)"/>
+      <circle class="b3" cx="640" cy="300" r="160" fill="url(#g3)"/>
+    </g>
+
+    <!-- agent / microservice graph -->
+    <g transform="translate(830 70)" fill="none" stroke-width="1.6">
+      <path class="edge" d="M40 40 L150 20" stroke="#22d3ee"/>
+      <path class="edge" d="M40 40 L110 120" stroke="#a78bfa"/>
+      <path class="edge" d="M150 20 L250 70" stroke="#22d3ee"/>
+      <path class="edge" d="M110 120 L250 70" stroke="#f472b6"/>
+      <path class="edge" d="M110 120 L210 170" stroke="#a78bfa"/>
+      <path class="edge" d="M250 70 L310 150" stroke="#22d3ee"/>
+      <path class="edge" d="M210 170 L310 150" stroke="#f472b6"/>
+      <g filter="url(#glow)" stroke="none">
+        <circle class="node" cx="40" cy="40" r="7" fill="#a78bfa"/>
+        <circle class="node n2" cx="150" cy="20" r="6" fill="#22d3ee"/>
+        <circle class="node n3" cx="110" cy="120" r="8" fill="#f472b6"/>
+        <circle class="node n4" cx="250" cy="70" r="9" fill="#22d3ee"/>
+        <circle class="node n5" cx="210" cy="170" r="6" fill="#a78bfa"/>
+        <circle class="node n6" cx="310" cy="150" r="7" fill="#f472b6"/>
+      </g>
+    </g>
+
+    <g transform="translate(70 0)">
+      <text class="f m rise d1" x="0" y="92" fill="#8b949e" font-size="18" letter-spacing="3">HI, I'M</text>
+      <text class="f rise d2" x="-3" y="158" fill="url(#name)" font-size="68" font-weight="800" letter-spacing="-1">Aditya Prasad</text>
+      <text class="f rise d3" x="0" y="200" fill="#e6edf3" font-size="22" font-weight="500">AI Full-Stack Engineer · Agentic Systems · Event-Driven Backends</text>
+      <g class="rise d4">
+        <rect x="0" y="228" width="470" height="44" rx="10" fill="#161b22" stroke="#30363d"/>
+        <circle cx="20" cy="250" r="5" fill="#ff5f56"/><circle cx="38" cy="250" r="5" fill="#ffbd2e"/><circle cx="56" cy="250" r="5" fill="#27c93f"/>
+        <text class="m" x="78" y="256" fill="#7ee787" font-size="16">$</text>
+        <text class="m" x="96" y="256" fill="#c9d1d9" font-size="16" clip-path="url(#typeclip)">ship --agents --kafka --cloud</text>
+        <rect class="cursor" x="96" y="241" width="9" height="19" fill="#22d3ee">
+          <animate attributeName="x" from="96" to="378" dur="2.6s" begin="1.6s" fill="freeze" calcMode="discrete" values="96;105;115;125;134;144;153;163;173;182;192;201;211;221;230;240;249;259;269;278;288;297;307;317;326;336;345;355;365;378" keyTimes="0;.0345;.069;.1034;.1379;.1724;.2069;.2414;.2759;.3103;.3448;.3793;.4138;.4483;.4828;.5172;.5517;.5862;.6207;.6552;.6897;.7241;.7586;.7931;.8276;.8621;.8966;.931;.9655;1"/>
+        </rect>
+      </g>
+      <text class="f m rise d4" x="0" y="300" fill="#6e7681" font-size="13">Noida, India · Remote for UK clients</text>
+    </g>
+  </g>
+</svg>

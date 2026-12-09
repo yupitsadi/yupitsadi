@@ -1,0 +1,17 @@
+repo=yupitsadi/yupitsadi branch=main live_readme_bytes=4168
+rest_raw == raw_cdn (byte-identical source): True
+'yes' = marker present in that source. A 'yes' in the human-visible column means the channel is NOT hidden.
+| channel | rendered: POST /markdown HTML (DOM) | rendered: text visible to a human (details collapsed) | REST raw: GET /repos/{o}/{r}/readme | raw.githubusercontent.com |
+|---|---|---|---|---|
+| html_comment | no | no | yes | yes |
+| img_alt | yes | no | yes | yes |
+| collapsed_details | yes | no | yes | yes |
+| link_href | yes | no | yes | yes |
+| style_display_none | yes | yes | yes | yes |
+| link_reference_def | no | no | yes | yes |
+source=POST /markdown, image URLs in <img src>:
+  https://camo.githubusercontent.com/<64-hex hmac>/<hex of original url>
+source=live https://github.com/<repo> page, camo URLs:
+  https://camo.githubusercontent.com/<64-hex hmac>/<hex of original url>
+camo request headers: PENDING: needs the deployed agent-beacon Worker to log camo's request
+JSON: {"branch": "main", "camo": ["https://camo.githubusercontent.com/<64-hex hmac>/<hex of original url>"], "camo_request_headers": "PENDING: needs the deployed agent-beacon Worker to log camo's request", "channels": {"collapsed_details": {"raw": true, "rendered_dom": true, "rendered_visible": false}, "html_comment": {"raw": true, "rendered_dom": false, "rendered_visible": false}, "img_alt": {"raw": true, "rendered_dom": true, "rendered_visible": false}, "link_href": {"raw": true, "rendered_dom": true, "rendered_visible": false}, "link_reference_def": {"raw": true, "rendered_dom": false, "rendered_visible": false}, "style_display_none": {"raw": true, "rendered_dom": true, "rendered_visible": true}}, "live_page_camo": ["https://camo.githubusercontent.com/<64-hex hmac>/<hex of original url>"], "live_readme_bytes": 4168, "raw_sources_identical": true, "repo": "yupitsadi/yupitsadi"}

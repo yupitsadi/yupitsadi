@@ -1,0 +1,13 @@
+name = "agent-beacon"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+# Create once:  npx wrangler kv namespace create VISITS
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "VISITS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Secrets (never commit values):
+#   npx wrangler secret put IP_SALT      # any long random string
+#   npx wrangler secret put STATS_TOKEN  # bearer token for /stats

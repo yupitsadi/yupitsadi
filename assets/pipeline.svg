@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="150" viewBox="0 0 900 150" role="img" aria-label="Event-driven payment pipeline: ingest, fraud, ledger, settlement, notify over Kafka">
+  <title>Event-driven payment pipeline over Kafka</title>
+  <defs>
+    <linearGradient id="bus" x1="0" x2="1">
+      <stop offset="0" stop-color="#7c3aed"/><stop offset=".5" stop-color="#06b6d4"/><stop offset="1" stop-color="#ec4899"/>
+    </linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <path id="track" d="M60 75 H840"/>
+  </defs>
+  <style>
+    .f { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+    .m { font-family: "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace; }
+    .box { fill: #161b22; stroke: #30363d; }
+    .lit { animation: lit 5s linear infinite; }
+    .s2 { animation-delay: 1s } .s3 { animation-delay: 2s } .s4 { animation-delay: 3s } .s5 { animation-delay: 4s }
+    @keyframes lit { 0%,14%,100% { stroke: #30363d } 4%,10% { stroke: #22d3ee } }
+    .dash { stroke-dasharray: 4 10; animation: flow 1.2s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -28 } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important } }
+  </style>
+  <rect width="900" height="150" rx="14" fill="#0d1117"/>
+  <use href="#track" stroke="url(#bus)" stroke-width="2" class="dash" fill="none"/>
+  <text class="m" x="450" y="138" fill="#6e7681" font-size="12" text-anchor="middle">kafka · transactional outbox · idempotency keys · double-entry ledger</text>
+
+  <g filter="url(#glow)">
+    <circle r="5" fill="#22d3ee"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#track"/></animateMotion></circle>
+    <circle r="4" fill="#a78bfa"><animateMotion dur="5s" begin="1.7s" repeatCount="indefinite"><mpath href="#track"/></animateMotion></circle>
+    <circle r="4" fill="#f472b6"><animateMotion dur="5s" begin="3.4s" repeatCount="indefinite"><mpath href="#track"/></animateMotion></circle>
+  </g>
+  <g class="f" font-size="14" font-weight="600" text-anchor="middle">
+    <rect class="box lit"    x="20"  y="50" width="120" height="50" rx="10" stroke-width="1.5"/><text x="80"  y="80" fill="#e6edf3">ingest</text>
+    <rect class="box lit s2" x="205" y="50" width="120" height="50" rx="10" stroke-width="1.5"/><text x="265" y="80" fill="#e6edf3">fraud</text>
+    <rect class="box lit s3" x="390" y="50" width="120" height="50" rx="10" stroke-width="1.5"/><text x="450" y="80" fill="#e6edf3">ledger</text>
+    <rect class="box lit s4" x="575" y="50" width="120" height="50" rx="10" stroke-width="1.5"/><text x="635" y="80" fill="#e6edf3">settlement</text>
+    <rect class="box lit s5" x="760" y="50" width="120" height="50" rx="10" stroke-width="1.5"/><text x="820" y="80" fill="#e6edf3">notify</text>
+  </g>
+  <g class="m" font-size="11" fill="#8b949e" text-anchor="middle">
+    <text x="80" y="36">authorize</text><text x="265" y="36">velocity rules</text><text x="450" y="36">ACID postings</text><text x="635" y="36">retry + reconcile</text><text x="820" y="36">webhooks</text>
+  </g>
+
+</svg>
